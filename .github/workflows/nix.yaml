@@ -44,6 +44,10 @@ jobs:
   build:
     name: Build
     runs-on: blacksmith-4vcpu-ubuntu-2404
+    env:
+      # `secrets` cannot be read from an `if:` expression, so the token goes
+      # through the environment and the step tests that instead.
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
     steps:
       - name: Checkout
         uses: useblacksmith/checkout@v1
@@ -57,12 +61,12 @@ jobs:
         uses: cachix/cachix-action@v18.0.0
         with:
           name: flclashx
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          authToken: ${{ env.CACHIX_AUTH_TOKEN }}
           # Pulling always works, since the cache is public. Pushing needs the
           # token, so skip it where there is none: a pull request from a fork has
           # no secret, and pushing unreviewed code into the cache is not wanted
           # anyway.
-          skipPush: ${{ github.event_name == 'pull_request' || secrets.CACHIX_AUTH_TOKEN == '' }}
+          skipPush: ${{ github.event_name == 'pull_request' || env.CACHIX_AUTH_TOKEN == '' }}
 
       # The whole flake: the app, the Core, the Helper, lib/librust_api.so, the
       # module's evaluation and the formatter. A pull request only needs this.
