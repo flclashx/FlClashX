@@ -6,6 +6,16 @@
   # 3.41.9. This is a nixos-unstable snapshot from 2026-12-01.
   inputs.nixpkgs.url = "github:nixos/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c";
 
+  # So `nix run github:flclashx/FlClashX` substitutes the build instead of
+  # compiling Flutter, Go and Rust. Nix asks before honouring these, since a
+  # flake's substituters are untrusted by default.
+  nixConfig = {
+    extra-substituters = [ "https://flclashx.cachix.org" ];
+    extra-trusted-public-keys = [
+      "flclashx.cachix.org-1:X0ddlkCjBiP2DflSgy9RvwbtYfWi/vWdsyzhlYgBVEY="
+    ];
+  };
+
   outputs =
     { self, nixpkgs }:
     let
