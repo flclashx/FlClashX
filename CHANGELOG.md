@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.5.11 (2026-12-07)
+
+**Features**
+
+- **proxies** In the proxies list, a group whose last delay test timed out has an orange delay test button, so the groups behind the dashboard's timed-out count are easy to find (4b5be2a)
+- **android** An optional setting shows the live speed and the current server in the VPN notification, updated only while the screen is on (8b4e67e)
+
+**Bug Fixes**
+
+- **windows** Flutter 3.50.2: fixes a Windows crash while rendering and freezes of the Linux window (a3765ec)
+- **disclaimer** The terms no longer claim the app sends crash reports to Firebase: it collects nothing (b1840c9)
+- **ui** Hovering the floating navigation bar with a mouse no longer shows a highlight that looks like a selection (bfdda45)
+
+**Performance**
+
+- **theme** The Liquid Glass previews on the theme page are cheaper to draw (c59ee5e)
+
 ## v0.5.10 (2026-12-02)
 
 **Features**

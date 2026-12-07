@@ -14,7 +14,7 @@ env:
   IS_STABLE: ${{ !contains(github.ref, '-') }}
   # See CI Caches in .agents/commands.md.
   BRANCH_CACHE: ${{ !startsWith(github.ref, 'refs/tags/') }}
-  FLUTTER_VERSION: '3.50.1'
+  FLUTTER_VERSION: '3.50.2'
   GO_VERSION: '1.27.1'
   # Go 1.27 needs macOS 13, while the app supports macOS 12; 1.26 is the last
   # Go that runs there.
@@ -188,7 +188,7 @@ jobs:
   go:
     name: Go core
     if: *checks
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: blacksmith-4vcpu-ubuntu-2404-arm
     steps:
       - name: Checkout
         uses: useblacksmith/checkout@v1
@@ -293,7 +293,7 @@ jobs:
   rust:
     name: Rust
     if: *checks
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: blacksmith-4vcpu-ubuntu-2404-arm
     steps:
       - name: Checkout
         uses: useblacksmith/checkout@v1
@@ -351,21 +351,24 @@ jobs:
           - platform: windows
             os: blacksmith-4vcpu-windows-2025
             arch: amd64
+          # 22.04 keeps the glibc floor of the Linux packages.
           - platform: linux
-            os: blacksmith-4vcpu-ubuntu-2404
+            os: blacksmith-4vcpu-ubuntu-2204
+            arch: amd64
+          # Apple Silicon builds the Intel DMGs too: setup.dart --arch picks the slice.
+          - platform: macos
+            os: blacksmith-6vcpu-macos-26
             arch: amd64
           - platform: macos
-            os: blacksmith-6vcpu-macos-27
-            arch: amd64
-          - platform: macos
-            os: blacksmith-6vcpu-macos-27
+            os: blacksmith-6vcpu-macos-26
             arch: amd64
             legacy: true
           - platform: macos
             os: blacksmith-6vcpu-macos-26
             arch: arm64
+          # Blacksmith has no Windows on Arm.
           - platform: windows
-            os: blacksmith-4vcpu-windows-2025
+            os: windows-11-arm
             arch: arm64
             flutter-channel: master
           - platform: linux
@@ -419,7 +422,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Enable git long paths (Windows)
-        if: startsWith(matrix.os, 'windows')
+        if: runner.os == 'Windows'
         run: git config --global core.longpaths true
 
       - name: Setup Inno Setup
@@ -551,7 +554,7 @@ jobs:
         env:
           ANDROID_NDK_HOME: ${{ steps.build-ndk.outputs.ndk-path }}
           APPLE_DEVELOPER_ID: ${{ startsWith(matrix.platform,'macos') && env.IS_STABLE == 'true' && secrets.APPLE_DEVELOPER_ID || '' }}
-        run: dart setup.dart ${{ matrix.platform }} ${{ env.IS_STABLE == 'true' && '--env stable' || '' }} -v
+        run: dart setup.dart ${{ matrix.platform }} ${{ matrix.platform == 'macos' && format('--arch {0}', matrix.arch) || '' }} ${{ env.IS_STABLE == 'true' && '--env stable' || '' }} -v
 
       - name: Check every legacy binary runs on macOS ${{ env.LEGACY_MACOS }}
         if: matrix.legacy
@@ -829,7 +832,7 @@ jobs:
     needs: [ upload, aur-publish ]
     # Posts as long as the GitHub release succeeded, whatever AUR did.
     if: always() && needs.upload.result == 'success'
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: blacksmith-4vcpu-ubuntu-2404-arm
     steps:
       - name: Checkout
         uses: useblacksmith/checkout@v1
