@@ -51,6 +51,23 @@
           inherit (flclashx) core helper rustApi;
         };
 
+      # `nix/pubspec.lock.json` is a plain conversion of `pubspec.lock`, which
+      # Nix cannot parse itself. Nothing ties the two together automatically, so
+      # compare them: a stale copy would quietly build against older dependency
+      # versions than `flutter pub get` resolves.
+      checks = eachSystem (pkgs: {
+        pubspec-lock-in-sync =
+          pkgs.runCommand "pubspec-lock-in-sync" { nativeBuildInputs = [ pkgs.yq-go ]; }
+            ''
+              yq eval --output-format=json --prettyPrint ${./pubspec.lock} > converted.json
+              if ! diff -u ${./nix/pubspec.lock.json} converted.json; then
+                echo "nix/pubspec.lock.json is out of date; regenerate it with refresh-pubspec-lock from the dev shell" >&2
+                exit 1
+              fi
+              touch $out
+            '';
+      });
+
       # Enough to re-run the build's native tooling by hand; the Dart and Rust
       # dependencies still come from the vendored derivations, not from network.
       devShells = eachSystem (pkgs: {
@@ -71,10 +88,8 @@
           env.NIX_FLUTTER_PUB_DART = "${pkgs.flutter.dart}/bin/dart";
 
           shellHook = ''
-            # nix/pubspec.lock.json is a plain conversion of pubspec.lock, which
-            # Nix cannot read itself. Regenerate it after any dependency change;
-            # the build fails on a stale one, and this is the command that fixes
-            # it.
+            # Keep nix/pubspec.lock.json in step with pubspec.lock after any
+            # dependency change; the pubspec-lock-in-sync check fails otherwise.
             refresh-pubspec-lock() {
               ${pkgs.yq-go}/bin/yq eval --output-format=json --prettyPrint \
                 pubspec.lock > nix/pubspec.lock.json
