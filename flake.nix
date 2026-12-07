@@ -69,6 +69,18 @@
           ];
 
           env.NIX_FLUTTER_PUB_DART = "${pkgs.flutter.dart}/bin/dart";
+
+          shellHook = ''
+            # nix/pubspec.lock.json is a plain conversion of pubspec.lock, which
+            # Nix cannot read itself. Regenerate it after any dependency change;
+            # the build fails on a stale one, and this is the command that fixes
+            # it.
+            refresh-pubspec-lock() {
+              ${pkgs.yq-go}/bin/yq eval --output-format=json --prettyPrint \
+                pubspec.lock > nix/pubspec.lock.json
+            }
+            export -f refresh-pubspec-lock
+          '';
         };
       });
 
