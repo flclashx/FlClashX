@@ -148,6 +148,39 @@ Packages land in `dist/`. The Go core and the Rust libraries are compiled as par
 
 Run `dart setup.dart --help` for the remaining options, such as `--targets` to build only some package formats.
 
+## Nix
+
+The flake builds the same app from source, so none of the toolchains above are needed:
+
+```bash
+nix run github:flclashx/FlClashX
+```
+
+The binary cache saves the build:
+
+```bash
+cachix use flclashx
+```
+
+Packages: `default` (the app), and `core`, `helper` and `rustApi` on their own.
+
+TUN mode needs the Helper, which runs as root as a systemd unit. On NixOS the app cannot install that unit itself, because `/etc/systemd/system` is read-only, so the flake ships it as a module:
+
+```nix
+{
+  inputs.flclashx.url = "github:flclashx/FlClashX";
+
+  # in your configuration
+  imports = [ inputs.flclashx.nixosModules.default ];
+
+  services.flclashx = {
+    enable = true;
+    # The account allowed to drive the Core; its TUN traffic runs as root.
+    user = "alice";
+  };
+}
+```
+
 ## Star
 
 <p style="text-align: center;">
