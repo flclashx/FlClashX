@@ -18,12 +18,25 @@
 }:
 
 let
-  # Kept in step with pubspec.yaml and build_config.yaml: the Dart side reads
-  # them through --dart-define, and the Core embeds the version through ldflags.
-  version = "0.5.10";
-  coreVersion = "v1.19.34";
-
   pname = "flclashx";
+
+  # Nix cannot parse YAML, so find the one line a field lives on and keep the
+  # capture the pattern names. The pattern is anchored at the line start so an
+  # indented key of the same name under `dependencies:` cannot match.
+  yamlField =
+    file: pattern:
+    let
+      lines = lib.splitString "\n" (builtins.readFile file);
+      matching = builtins.filter (line: builtins.match pattern line != null) lines;
+    in
+    builtins.head (builtins.match pattern (builtins.head matching));
+
+  # The Dart side learns both through --dart-define and the Core embeds its
+  # version through ldflags, so read them out of the files that already own them
+  # instead of repeating them here. pubspec.yaml carries a build number after
+  # `+`, which setup.dart drops before filling APP_VERSION.
+  version = yamlField ../pubspec.yaml "version: *([0-9]+\\.[0-9]+\\.[0-9]+)\\+(.*)";
+  coreVersion = yamlField ../build_config.yaml "core_version: *(v.*)";
 
   # buildDartApplication derives the root package's Dart language version from
   # pubspec.lock's `sdks.dart` (>=3.13.2, so 3.13), but pub derives it from
@@ -32,14 +45,7 @@ let
   # lib/views/profiles/custom/{groups,rules}.dart still use it, so the build
   # fails without this. Read the constraint back out of pubspec.yaml so the two
   # cannot drift apart.
-  rootSdkConstraint =
-    let
-      lines = lib.splitString "\n" (builtins.readFile ../pubspec.yaml);
-      sdkLines = builtins.filter (line: builtins.match "[[:space:]]+sdk: *'.*" line != null) lines;
-      first = builtins.head sdkLines;
-      matched = builtins.match "[[:space:]]+sdk: *'(.*)'[[:space:]]*" first;
-    in
-    builtins.head matched;
+  rootSdkConstraint = yamlField ../pubspec.yaml "[[:space:]]+sdk: *'(.*)'[[:space:]]*";
 
   # pubspec.yaml declares a `rust_api` hook that builds the cdylib and a `setup`
   # hook that builds the Core and the Helper. Neither toolchain exists in the
