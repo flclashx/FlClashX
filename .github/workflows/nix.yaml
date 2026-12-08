@@ -43,14 +43,17 @@ concurrency:
 jobs:
   build:
     name: Build
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # Blacksmith's runners only exist in the upstream repository, so a fork —
+    # where this workflow also runs when dispatched by hand — falls back to a
+    # standard runner. Both labels are ordinary GitHub Actions ones otherwise.
+    runs-on: ${{ github.repository == 'flclashx/FlClashX' && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     env:
       # `secrets` cannot be read from an `if:` expression, so the token goes
       # through the environment and the step tests that instead.
       CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
     steps:
       - name: Checkout
-        uses: useblacksmith/checkout@v1
+        uses: ${{ github.repository == 'flclashx/FlClashX' && 'useblacksmith/checkout@v1' || 'actions/checkout@v4' }}
 
       # Determinate installs a Nix with flakes and the sandbox already on, so
       # there is no installer prompt to answer.
