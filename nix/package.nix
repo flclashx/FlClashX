@@ -190,6 +190,17 @@ flutter.buildFlutterApplication {
     "--dart-define=CORE_VERSION=${coreVersion}"
   ];
 
+  # flutter_rust_bridge opens librust_api.so with dlopen from inside
+  # libflutter_linux_gtk.so, which resolves through the caller's RUNPATH and
+  # LD_LIBRARY_PATH -- not the executable's. Put the bundled lib/ (librust_api.so
+  # and libsqlite3.so) on LD_LIBRARY_PATH, the way the AppImage launcher does.
+  extraWrapProgramArgs = [
+    "--prefix"
+    "LD_LIBRARY_PATH"
+    ":"
+    "${builtins.placeholder "out"}/app/${pname}/lib"
+  ];
+
   nativeBuildInputs = [
     copyDesktopItems
     autoPatchelfHook
@@ -229,7 +240,7 @@ flutter.buildFlutterApplication {
 
   postInstall = ''
     # Beside the executable the app resolves corePath/helperPath from, and in
-    # the lib/ dir the bundle's rpath already covers.
+    # the lib/ dir extraWrapProgramArgs puts on LD_LIBRARY_PATH so dlopen finds it.
     install -Dm755 ${rustApi}/lib/librust_api.so $out/app/${pname}/lib/librust_api.so
 
     # installPhase symlinks every top-level bundle file into bin/, but
