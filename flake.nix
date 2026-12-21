@@ -1,10 +1,12 @@
 {
   description = "FlClashX, a fork of FlClash - a multi-platform proxy client based on ClashMeta";
 
-  # Flutter 3.50.1 is a hard floor: pubspec.lock wants >=3.47.2, but the app is
-  # built and tested against 3.50.1 upstream, and stable nixpkgs' best Flutter is
-  # 3.41.9. This is a nixos-unstable snapshot from 2026-12-01.
-  inputs.nixpkgs.url = "github:nixos/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c";
+  # Flutter 3.50.3 is the floor: pubspec.lock wants >=3.47.2 and the app is
+  # built and tested against 3.50.x upstream. 3.50.0/3.50.1 deadlock presenting
+  # to the Wayland subsurface renderer (flutter#196529, fixed in 3.50.2 by
+  # #197353); 3.50.3 also carries the subsurface scaling fix (#198030). Stable
+  # nixpkgs' best Flutter is 3.41.9, so use this nixos-unstable snapshot.
+  inputs.nixpkgs.url = "github:nixos/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
 
   # So `nix run github:flclashx/FlClashX` substitutes the build instead of
   # compiling Flutter, Go and Rust. Nix asks before honouring these, since a
