@@ -1,10 +1,15 @@
 # Changelog
 
-## v0.5.13 (2026-12-25)
+## v0.5.13 (2026-12-26)
 
 **Features**
 
 - **core** mihomo v1.19.36: the Naive protocol, sudoku v2, tags for Tailscale, process rules that catch IPv4 traffic from dual-stack apps on Linux, and trojan WebSocket links that keep their host (c3e15f7)
+- **profiles** The global added rules also work on a profile that uses a script (4e7821c)
+
+**Bug Fixes**
+
+- **theme** The background picture a panel sends shows on macOS again when the system does not report the window's screen (69c9bfe)
 
 ## v0.5.12 (2026-12-12)
 

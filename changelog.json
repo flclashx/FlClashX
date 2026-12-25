@@ -4,7 +4,7 @@
     {
       "version": "0.5.13",
       "tag": "v0.5.13",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "prerelease": false,
       "groups": [
         {
@@ -14,6 +14,21 @@
               "id": "c3e15f7",
               "scope": "core",
               "text": "mihomo v1.19.36: the Naive protocol, sudoku v2, tags for Tailscale, process rules that catch IPv4 traffic from dual-stack apps on Linux, and trojan WebSocket links that keep their host"
+            },
+            {
+              "id": "4e7821c",
+              "scope": "profiles",
+              "text": "The global added rules also work on a profile that uses a script"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "69c9bfe",
+              "scope": "theme",
+              "text": "The background picture a panel sends shows on macOS again when the system does not report the window's screen"
             }
           ]
         }
