@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.13 (2026-12-25)
+
+**Features**
+
+- **core** mihomo v1.19.36: the Naive protocol, sudoku v2, tags for Tailscale, process rules that catch IPv4 traffic from dual-stack apps on Linux, and trojan WebSocket links that keep their host (c3e15f7)
+
 ## v0.5.12 (2026-12-12)
 
 **Features**
