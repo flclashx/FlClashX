@@ -277,6 +277,11 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
       script = scriptId == null
           ? null
           : await database.scriptsDao.get(scriptId).getSingleOrNull();
+      addedRules = [
+        for (final rule
+            in await database.rulesDao.queryAddedRules(profileId).get())
+          if (rule.profileId == null) rule,
+      ];
     }
   }
   return SetupState(
