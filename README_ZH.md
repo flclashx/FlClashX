@@ -148,6 +148,39 @@ dart setup.dart android   # 或 windows、macos、linux
 
 其余参数（例如用 `--targets` 只构建部分格式）请运行 `dart setup.dart --help` 查看。
 
+## Nix
+
+flake 会从源码构建同一个应用，因此不需要上面那些工具链：
+
+```bash
+nix run github:flclashx/FlClashX
+```
+
+二进制缓存可以省去构建：
+
+```bash
+cachix use flclashx
+```
+
+包含 `default`（应用本身），以及单独的 `core`、`helper` 和 `rustApi`。
+
+TUN 模式需要 Helper，它以 root 身份作为 systemd 单元运行。在 NixOS 上应用无法自己安装该单元，因为 `/etc/systemd/system` 是只读的，所以 flake 把它作为模块提供：
+
+```nix
+{
+  inputs.flclashx.url = "github:flclashx/FlClashX";
+
+  # 在你的配置中
+  imports = [ inputs.flclashx.nixosModules.default ];
+
+  services.flclashx = {
+    enable = true;
+    # 允许驱动内核的账户；它的 TUN 流量以 root 身份运行。
+    user = "alice";
+  };
+}
+```
+
 ## Star
 
 <p style="text-align: center;">
