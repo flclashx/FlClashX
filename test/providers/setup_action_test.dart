@@ -1447,7 +1447,7 @@ void main() {
       (
         'a script extension',
         Profile.normal(label: 'p').copyWith(extendType: ExtendType.script),
-        false,
+        true,
       ),
       ('a custom profile', Profile.custom(label: 'p'), false),
     ]) {

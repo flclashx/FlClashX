@@ -3858,7 +3858,7 @@ final class PanelBackdropImageProvider
 }
 
 String _$panelBackdropImageHash() =>
-    r'66282a66d54b6194107b8f0c3a8bae50d59d50da';
+    r'b7e5fa8b68dfe8d5755a263aa10c58a973d1aa0b';
 
 /// Where the panel's logo lies on disk, kept as its backdrop is so it shows
 /// at launch without the network.
@@ -4483,7 +4483,7 @@ final class SetupStateProvider
   }
 }
 
-String _$setupStateHash() => r'437233498b1e79e20855a76c532192da1593b2ae';
+String _$setupStateHash() => r'97e35dd8bf2d6216162012c411aad46910b0a8d7';
 
 final class SetupStateFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<SetupState>, int?> {
