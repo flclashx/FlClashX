@@ -148,6 +148,39 @@ dart setup.dart android   # или windows, macos, linux
 
 Остальные параметры, например `--targets` для сборки только части форматов: `dart setup.dart --help`.
 
+## Nix
+
+Flake собирает то же приложение из исходников, поэтому перечисленные выше тулчейны не нужны:
+
+```bash
+nix run github:flclashx/FlClashX
+```
+
+Бинарный кеш избавляет от сборки:
+
+```bash
+cachix use flclashx
+```
+
+Пакеты: `default` (само приложение), а также отдельные `core`, `helper` и `rustApi`.
+
+TUN требует Helper, который работает от root как юнит systemd. На NixOS приложение не может установить этот юнит само: `/etc/systemd/system` только для чтения, поэтому flake поставляет его модулем:
+
+```nix
+{
+  inputs.flclashx.url = "github:flclashx/FlClashX";
+
+  # в вашей конфигурации
+  imports = [ inputs.flclashx.nixosModules.default ];
+
+  services.flclashx = {
+    enable = true;
+    # Аккаунт, которому разрешено управлять ядром; его TUN-трафик идёт от root.
+    user = "alice";
+  };
+}
+```
+
 ## Star
 
 <p style="text-align: center;">

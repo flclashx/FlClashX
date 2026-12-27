@@ -63,6 +63,8 @@ app.*.map.json
 
 #FlClash
 /libclash/
+/result
+/result-*/
 /android/app/src/main/jniLibs/
 /services/helper/target
 /macos/**/Package.resolved

@@ -1,0 +1,84 @@
+name: nix
+
+# Builds the flake and pushes the result to the binary cache, so `nix build`
+# for users is a download rather than a Flutter, Go and Rust build. The cache
+# is public; pushing needs the CACHIX_AUTH_TOKEN secret.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/nix.yaml'
+      - 'flake.nix'
+      - 'flake.lock'
+      - 'nix/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'build_config.yaml'
+      - 'core/**'
+      - 'services/helper/**'
+      - 'plugins/rust_api/**'
+      - 'linux/**'
+      - 'lib/**'
+  pull_request:
+    paths:
+      - '.github/workflows/nix.yaml'
+      - 'flake.nix'
+      - 'flake.lock'
+      - 'nix/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'build_config.yaml'
+      - 'core/**'
+      - 'services/helper/**'
+      - 'plugins/rust_api/**'
+      - 'linux/**'
+      - 'lib/**'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    # Blacksmith's runners only exist in the upstream repository, so a fork —
+    # where this workflow also runs when dispatched by hand — falls back to a
+    # standard runner. Both labels are ordinary GitHub Actions ones otherwise.
+    runs-on: ${{ github.repository == 'flclashx/FlClashX' && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-latest' }}
+    env:
+      # `secrets` cannot be read from an `if:` expression, so the token goes
+      # through the environment and the step tests that instead.
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+    steps:
+      - name: Checkout
+        # A plain action, not Blacksmith's: `uses:` cannot be conditional, and
+        # this workflow also runs on a fork's standard runner.
+        uses: actions/checkout@v4
+
+      # Determinate installs a Nix with flakes and the sandbox already on, so
+      # there is no installer prompt to answer.
+      - name: Install Nix
+        uses: DeterminateSystems/determinate-nix-action@v3.24.5
+
+      - name: Set up Cachix
+        uses: cachix/cachix-action@v18.0.0
+        with:
+          name: flclashx
+          authToken: ${{ env.CACHIX_AUTH_TOKEN }}
+          # Pulling always works, since the cache is public. Pushing needs the
+          # token, so skip it where there is none: a pull request from a fork has
+          # no secret, and pushing unreviewed code into the cache is not wanted
+          # anyway.
+          skipPush: ${{ github.event_name == 'pull_request' || env.CACHIX_AUTH_TOKEN == '' }}
+
+      # The whole flake: the app, the Core, the Helper, lib/librust_api.so, the
+      # module's evaluation and the formatter. A pull request only needs this.
+      - name: Check the flake
+        run: nix flake check --all-systems --print-build-logs
+
+      # `nix flake check` evaluates the module without building the app it
+      # points at, so build the packages as well.
+      - name: Build the packages
+        run: nix build .#default .#core .#helper .#rustApi --print-build-logs
