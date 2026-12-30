@@ -975,7 +975,13 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(includeNavigatorKey: false, child: HomePage()),
+        child: const TestApp(
+          includeNavigatorKey: false,
+          child: LiquidGlassScope(
+            enabled: true,
+            child: LiquidGlassHost(enabled: true, child: HomePage()),
+          ),
+        ),
       ),
     );
     await tester.pump();
@@ -998,7 +1004,16 @@ void main() {
       moreOrLessEquals(1),
     );
 
+    final snapshots = tester
+        .widgetList<SnapshotWidget>(find.byType(SnapshotWidget))
+        .where((widget) => widget.controller.allowSnapshotting)
+        .toList();
+    expect(snapshots, hasLength(2));
+    await tester.pump(const Duration(milliseconds: 40));
     await tester.pumpAndSettle();
+    for (final snapshot in snapshots) {
+      expect(snapshot.controller.allowSnapshotting, isFalse);
+    }
     expect(container.read(currentPageLabelProvider), PageLabel.tools);
     expect(tester.getTopLeft(find.text('page:tools')).dx, start);
     expect(tester.takeException(), isNull);
