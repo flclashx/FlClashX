@@ -435,7 +435,7 @@ class _HomePageViewState extends ConsumerState<_HomePageView> {
 
 /// Cancels the page view's slide so a tab switch cross-fades in place, and
 /// wraps every page even when off so switching the setting keeps their state.
-class _FadeTabPage extends StatelessWidget {
+class _FadeTabPage extends StatefulWidget {
   const _FadeTabPage({
     super.key,
     required this.controller,
@@ -449,7 +449,22 @@ class _FadeTabPage extends StatelessWidget {
   final bool enabled;
   final Widget child;
 
+  @override
+  State<_FadeTabPage> createState() => _FadeTabPageState();
+}
+
+class _FadeTabPageState extends State<_FadeTabPage> {
+  final _snapshot = SnapshotController();
+
+  @override
+  void dispose() {
+    _snapshot.dispose();
+    super.dispose();
+  }
+
   double get _delta {
+    final controller = widget.controller;
+    final position = widget.position;
     if (!controller.hasClients || !controller.position.hasContentDimensions) {
       return 0;
     }
@@ -459,17 +474,32 @@ class _FadeTabPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cache =
+        defaultTargetPlatform == TargetPlatform.android &&
+        LiquidGlassScope.of(context);
     return AnimatedBuilder(
-      animation: controller,
+      animation: widget.controller,
       builder: (_, child) {
         final offset = _delta;
-        final delta = enabled ? offset : 0.0;
+        final delta = widget.enabled ? offset : 0.0;
+        // Opacity isolates each page. Capture its glass inside that same
+        // boundary, then let the dock sample the live mix of the two images.
+        final fading = cache && delta.abs() > 0 && delta.abs() < 1;
+        _snapshot.allowSnapshotting = fading;
         return FractionalTranslation(
           translation: Offset(-delta, 0),
-          child: Opacity(opacity: 1 - delta.abs(), child: child),
+          child: Opacity(
+            opacity: 1 - delta.abs(),
+            child: SnapshotWidget(
+              controller: _snapshot,
+              mode: SnapshotMode.permissive,
+              autoresize: true,
+              child: LiquidGlassHost(enabled: fading, child: child!),
+            ),
+          ),
         );
       },
-      child: child,
+      child: widget.child,
     );
   }
 }
