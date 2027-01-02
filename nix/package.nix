@@ -83,7 +83,7 @@ let
 
     src = ../core;
 
-    vendorHash = "sha256-FL7q/bwUaJ9SkjAXRarRS98fP2zeV4wkcjSQFk+60ac=";
+    vendorHash = "sha256-aJ2ZieUiTXKRTBknFyxn6dqeXWRUuE4tiND6Lg36Wcw=";
 
     subPackages = [ "cmd/core" ];
 
