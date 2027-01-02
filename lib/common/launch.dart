@@ -1,20 +1,17 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:launch_at_startup/launch_at_startup.dart';
 
 import 'constant.dart';
+import 'desktop_executable.dart';
 import 'system.dart';
 
 class AutoLaunch {
   static AutoLaunch? _instance;
 
   AutoLaunch._internal() {
-    launcher.setup(
-      appName: appSystemName,
-      appPath: Platform.resolvedExecutable,
-    );
+    launcher.setup(appName: appSystemName, appPath: desktopExecutablePath);
   }
 
   factory AutoLaunch() {

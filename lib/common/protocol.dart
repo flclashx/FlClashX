@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:win32_registry/win32_registry.dart';
 
+import 'desktop_executable.dart';
 import 'print.dart';
 
 const protocolSchemes = ['clash', 'clashmeta', 'flclash', 'flclashx', 'clashx'];
@@ -112,7 +113,7 @@ class Protocol {
     final dataHome = env['XDG_DATA_HOME'];
     final plan = LinuxProtocolRegistrationPlan(
       schemes: schemes,
-      executable: env['APPIMAGE'] ?? Platform.resolvedExecutable,
+      executable: env['APPIMAGE'] ?? desktopExecutablePath,
       applicationsDir:
           '${dataHome?.isNotEmpty == true ? dataHome : '$home/.local/share'}/applications',
     );

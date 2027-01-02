@@ -4,6 +4,7 @@ export 'backup.dart';
 export 'changelog.dart';
 export 'channel_import.dart';
 export 'desktop_channel.dart';
+export 'desktop_executable.dart';
 export 'cidr.dart';
 export 'compute.dart';
 export 'constant.dart';
